@@ -1,0 +1,84 @@
+{
+  "manifest_version": 3,
+  "name": "Chrome+",
+  "version": "1.0.0",
+  "description": "Minimalist Manifest V3 ad blocker that removes network ads, sponsored posts, promotional banners, and page clutter.",
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "dist/popup/popup.html",
+    "default_title": "Chrome+ — Ad Blocker",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.facebook.com/*"
+      ],
+      "js": [
+        "content/adapters/facebook-network.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "storage/storage-manager.js",
+        "content/website-detector.js",
+        "content/adapters/adapter-registry.js",
+        "content/adapters/youtube.js",
+        "content/adapters/google.js",
+        "content/adapters/github.js",
+        "content/adapters/x.js",
+        "content/adapters/instagram.js",
+        "content/adapters/facebook.js",
+        "content/adapters/reddit.js",
+        "content/adapters/gmail.js",
+        "content/adapters/common-sites.js",
+        "content/ad-filter.js",
+        "content/content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ad_rules",
+        "enabled": true,
+        "path": "rules/ad-rules.json"
+      }
+    ]
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  }
+}
